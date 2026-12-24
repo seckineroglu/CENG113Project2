@@ -1,12 +1,15 @@
+import random
+
+
 def coordinate_data(battlefield):
     occupied_tiles = []
-    occupied_tiles_by_who = []
+    occupied_tiles_by_whom = []
     for i in range(len(battlefield["Robots"])):
-        robot_positions = battlefield["Robots"][i]
-        position_values = list(robot_positions.values())
+        robot_positions:dict = battlefield["Robots"][i]
+        position_values:list = list(robot_positions.values())
         occupied_tiles.append((position_values[10], position_values[11]))
-        occupied_tiles_by_who.append((position_values[10], position_values[11], position_values[2]))
-    return occupied_tiles, occupied_tiles_by_who
+        occupied_tiles_by_whom.append((position_values[10], position_values[11], position_values[2],position_values[0]))
+    return occupied_tiles, occupied_tiles_by_whom
 
 def create_battlefield(width, height):
     battlefield = {
@@ -15,10 +18,9 @@ def create_battlefield(width, height):
         "Robots": [],
         "CurrentRound": 1
     }
-
     return battlefield
 
-def create_robot(name, team, controller, x, y, weapons):
+def create_robot(name, team, controller, x:int, y:int, weapons:list):
     new_robot = {
         "Name": name,
         "Team": team,
@@ -32,7 +34,7 @@ def create_robot(name, team, controller, x, y, weapons):
         "Speed": 2,
         "CurrentX": x,
         "CurrentY": y,
-        "Weapons": weapons
+        "Weapons": weapons,
     }
     return new_robot
 
@@ -40,9 +42,9 @@ def calculate_distance(x1, y1, x2, y2):
     return ((x2-x1)**2 + (y2-y1)**2)**(1/2)
     
 
-def move_robot(robot, new_x, new_y, battlefield):
+def move_robot(robot:dict, new_x, new_y, battlefield):
     tempted_move = calculate_distance(robot["CurrentX"], robot["CurrentY"], new_x, new_y)
-    occupied_tiles, occupied_tiles_by_who = coordinate_data(battlefield)
+    occupied_tiles, occupied_tiles_by_whom = coordinate_data(battlefield)
     if tempted_move > robot["Speed"]:
         return False
     if (new_x,new_y) in occupied_tiles:
@@ -69,13 +71,13 @@ def take_damage(robot, damage):
             robot["CurrentArmor"] = 0
         else:
             robot["CurrentArmor"] = robot["CurrentArmor"] - armor_damage
-
+        
         if hull_damage >= robot["CurrentHealth"]:
             robot["CurrentHealth"] = 0
         else:
             robot["CurrentHealth"] = robot["CurrentHealth"] - hull_damage
 
-        print(robot["CurrentShield"], robot["CurrentArmor"], robot["CurrentHealth"])
+        #print(robot["CurrentShield"], robot["CurrentArmor"], robot["CurrentHealth"])
         
     return None
 
@@ -84,18 +86,34 @@ def take_damage(robot, damage):
 
 
 
-
 """def fire_weapon(attacker, target_x, target_y, weapon_index, battlefield):"""
+robot=battlefield[  ""]
 
 
 
 
 
-
-
-
-
+def run_simulation():
+    initialize_board
+    initialiez_robots
+    counter=1
+    while counter<=30:
+        player_turn()
+        ai_turn()
+        update_board
+        gameStatus=check_game_status()
+        if(gameStatus==-1):
+            break
+        elif(gameStatus==1):
+            print("draw")
+            break
 """def is_eliminated(robot, battlefield):"""
+currentRobots:list=battlefield["Robots"]
+for i in range(len(currentRobots)):
+    if(currentRobots[i]["CurrentHealth"]==0):
+        currrentRobots[i]
+
+        !(0<x<20)
 
 
 
