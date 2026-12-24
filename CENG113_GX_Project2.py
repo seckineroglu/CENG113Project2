@@ -119,17 +119,6 @@ def get_active_robots(battlefield):
             active_robots.append(robot)
     return active_robots
 
-
-
-
-
-
-
-
-
-
-
-
 def print_battlefield(battlefield):
     width = int(battlefield["Width"])
     height = int(battlefield["Height"])
@@ -180,8 +169,30 @@ def print_battlefield(battlefield):
 
 
 
-"""def check_game_status(battlefield, player_robot):"""
+def check_game_status(battlefield, player_robot):
+    robots_list:list = battlefield["Robots"]
+    how_many_robots:int = len(robots_list)
+    how_many_active_robots:int = len(get_active_robots(battlefield))
+    for i in range(how_many_robots):
+        if robots_list[i]["Controller"] == "Player":
+            player_robot = robots_list[i]
+            player_team:int = robots_list[i]["Team"]
+    if is_eliminated(player_robot, battlefield) == True:
+        return "PLAYER_DEFEAT"
+    # if (how_many_active_robots == 1) or (how_many_active_robots == 2):
+    #     if (how_many_active_robots == 1):
 
+
+
+    # if (how_many_active_robots == 1) or (how_many_active_robots == 2):
+    #     if (player_team != get_active_robots(battlefield)[0]["Team"]) and :
+    #         return "PLAYER_DEFEAT"
+
+    if get_active_robots(battlefield) == []:
+        return  "DRAW"
+
+    if battlefield["CurrentRound"] > 30:
+        return "DRAW"
 
 
 
