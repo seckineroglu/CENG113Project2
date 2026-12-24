@@ -122,7 +122,23 @@ def take_damage(robot, damage):
 
 
 
-"""def print_battlefield(battlefield):"""
+def print_battlefield(battlefield):
+    width = battlefield["Width"]
+    height = battlefield["Height"]
+    occupied_tiles, occupied_tiles_by_who = coordinate_data(battlefield)
+    for x in range(width):
+        for y in range(height):
+            for i in range(len(occupied_tiles_by_who)):
+                if occupied_tiles_by_who[i][2] == "Player":
+                    controller = "P"
+                else:
+                    controller = "A"
+                if (y == occupied_tiles_by_who[i][1] and x == occupied_tiles_by_who[i][0]):
+                    print(f"[{controller}]", end="")
+                else:
+                    print("[ ]", end="")
+                
+        print()
 
 
 
