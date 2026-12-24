@@ -1,12 +1,15 @@
-def coordinate_data(battlefield):
-    occupied_tiles = []
-    occupied_tiles_by_who = []
-    for i in range(len(battlefield["Robots"])):
-        robot_positions = battlefield["Robots"][i]
-        position_values = list(robot_positions.values())
-        occupied_tiles.append((position_values[10], position_values[11]))
-        occupied_tiles_by_who.append((position_values[10], position_values[11], position_values[2]))
-    return occupied_tiles, occupied_tiles_by_who
+def get_occupation(battlefield):
+    robotList:list=battlefield["Robots"]
+    occupiedTiles_occupier:dict = {}
+    #battlefield(robotsList(Robot("CurrentX")))
+    for i in range(len(robotList)):
+        robot:dict = robotList[i]
+        if robot["Controller"] == "Player":
+            controller:str = "P"
+        else:
+            controller:str = "A"
+        occupiedTiles_occupier[(robot["CurrentX"],robot["CurrentY"])]=controller
+    return occupiedTiles_occupier
 
 def create_battlefield(width, height):
     battlefield = {
@@ -42,10 +45,11 @@ def calculate_distance(x1, y1, x2, y2):
 
 def move_robot(robot, new_x, new_y, battlefield):
     tempted_move = calculate_distance(robot["CurrentX"], robot["CurrentY"], new_x, new_y)
-    occupied_tiles, occupied_tiles_by_who = coordinate_data(battlefield)
+    occupied:dict = get_occupation(battlefield)
+    occupied_coordinates:list = list(occupied)
     if tempted_move > robot["Speed"]:
         return False
-    if (new_x,new_y) in occupied_tiles:
+    if (new_x,new_y) in occupied_coordinates:
         return False
     robot["CurrentX"], robot["CurrentY"] = new_x, new_y
     return True
@@ -123,22 +127,18 @@ def take_damage(robot, damage):
 
 
 def print_battlefield(battlefield):
-    width = battlefield["Width"]
-    height = battlefield["Height"]
-    occupied_tiles, occupied_tiles_by_who = coordinate_data(battlefield)
+    width = int(battlefield["Width"])
+    height = int(battlefield["Height"])
+    occupiedTiles_occupier = get_occupation(battlefield)
+    occupied_locations = list(occupiedTiles_occupier)
+
     for x in range(width):
         for y in range(height):
-            for i in range(len(occupied_tiles_by_who)):
-                if occupied_tiles_by_who[i][2] == "Player":
-                    controller = "P"
-                else:
-                    controller = "A"
-                if (y == occupied_tiles_by_who[i][1] and x == occupied_tiles_by_who[i][0]):
-                    print(f"[{controller}]", end="")
-                else:
-                    print("[ ]", end="")
-                
-        print()
+            if (x,y) in occupied_locations:
+                print(f"[{occupiedTiles_occupier[(x,y)]}]", end="")
+            else:
+                print("[ ]", end="")
+        print() 
 
 
 
