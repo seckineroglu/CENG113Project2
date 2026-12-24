@@ -99,21 +99,25 @@ def take_damage(robot, damage):
 
 
 
-"""def is_eliminated(robot, battlefield):"""
-
-
-
-
-
-
-
-
-
-
-
-
-
-"""def get_active_robots(battlefield):"""
+def is_eliminated(robot, battlefield):
+    how_many_robots:int = len(battlefield["Robots"])
+    robot_name:str = robot["Name"]
+    for i in range(how_many_robots):
+        if robot_name == battlefield["Robots"][i]["Name"]:
+            if robot["CurrentHealth"] <= 0:
+                return True
+        if (robot["CurrentX"] < 0) or (robot["CurrentX"] > battlefield["Width"]): 
+            continue
+        if (robot["CurrentY"] < 0) or (robot["CurrentY"] > battlefield["Height"]):
+            return True
+        return False
+    
+def get_active_robots(battlefield):
+    active_robots:list = []
+    for robot in battlefield["Robots"]:
+        if is_eliminated(robot,battlefield) == False:
+            active_robots.append(robot)
+    return active_robots
 
 
 
@@ -131,7 +135,7 @@ def print_battlefield(battlefield):
     height = int(battlefield["Height"])
     occupiedTiles_occupier = get_occupation(battlefield)
     occupied_locations = list(occupiedTiles_occupier)
-
+    print()
     for x in range(width):
         for y in range(height):
             if (x,y) in occupied_locations:
@@ -191,3 +195,12 @@ def print_battlefield(battlefield):
 
 """ def run_simulation(): """
 
+battlefield = create_battlefield(20,20)
+print_battlefield(battlefield)
+new_robot = create_robot("Arda", 1, "Player", 5, 10, [])
+battlefield["Robots"].append(new_robot)
+print_battlefield(battlefield)
+move_robot(new_robot,6,10,battlefield)
+print_battlefield(battlefield)
+print(get_active_robots(battlefield))
+print(is_eliminated(new_robot, battlefield))
