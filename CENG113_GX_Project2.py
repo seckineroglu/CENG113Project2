@@ -1,3 +1,6 @@
+# !!! FIX CHECK_GAME_STATUS !!!
+
+
 def get_occupation(battlefield):
     robotList:list=battlefield["Robots"]
     occupiedTiles_occupier:dict = {}
@@ -10,6 +13,19 @@ def get_occupation(battlefield):
             controller:str = "A"
         occupiedTiles_occupier[(robot["CurrentX"],robot["CurrentY"])]=controller
     return occupiedTiles_occupier
+
+def get_active_teams(battlefield):
+    active_teams:dict = {}
+    how_many_robots:int = len(battlefield["Robots"])
+    for i in range(how_many_robots):
+        robot = battlefield["Robots"][i]
+        robot_team = battlefield["Robots"][i]["Team"]
+        if is_eliminated(robot, battlefield) == False:
+            if robot_team in active_teams:
+                active_teams[robot_team] = active_teams[robot_team] + 1
+            else:
+                active_teams[robot_team] = 1
+    return active_teams
 
 def create_battlefield(width, height):
     battlefield = {
@@ -42,7 +58,6 @@ def create_robot(name, team, controller, x, y, weapons):
 def calculate_distance(x1, y1, x2, y2):
     return ((x2-x1)**2 + (y2-y1)**2)**(1/2)
     
-
 def move_robot(robot, new_x, new_y, battlefield):
     tempted_move = calculate_distance(robot["CurrentX"], robot["CurrentY"], new_x, new_y)
     occupied:dict = get_occupation(battlefield)
@@ -82,12 +97,6 @@ def take_damage(robot, damage):
         print(robot["CurrentShield"], robot["CurrentArmor"], robot["CurrentHealth"])
         
     return None
-
-
-
-
-
-
 
 """def fire_weapon(attacker, target_x, target_y, weapon_index, battlefield):"""
 
@@ -133,28 +142,34 @@ def print_battlefield(battlefield):
                 print("[ ]", end="")
         print() 
 
+def player_turn(robot, battlefield):
+    while True:
+        which_option = input("\nIt's your turn! Choose one:\nMove\nFire\nSkip\n")
+        if which_option.capitalize() == "Move":
+            
+            try:
+                destination_coordinate_x = int(input("Please enter the x coordinate you want to go: "))
+                destination_coordinate_y = int(input("Please enter the y coordinate you want to go: "))
+                valid_or_invalid = move_robot(robot, destination_coordinate_x, destination_coordinate_y, battlefield)
+                if valid_or_invalid == True:
+                    break
+                else:
+                    print("\nInvalid inputs! Please try again.")
+            except ValueError:
+                print(f"Coordinates must be numbers.")
 
 
 
 
 
+                
+        elif which_option.capitalize() == "Fire":
+            break
 
+        elif which_option.capitalize() == "Skip":
+            break
 
-
-
-
-"""def player_turn(robot_battlefield):"""
-
-
-
-
-
-
-
-
-
-
-
+    return None
 
 
 """def ai_turn(robot, battlefield):"""
@@ -172,27 +187,29 @@ def print_battlefield(battlefield):
 def check_game_status(battlefield, player_robot):
     robots_list:list = battlefield["Robots"]
     how_many_robots:int = len(robots_list)
-    how_many_active_robots:int = len(get_active_robots(battlefield))
-    for i in range(how_many_robots):
+    active_teams:dict = get_active_teams(battlefield)
+
+    
+    for i in range(how_many_robots):                   #THIS MUST BE CHANGED, "PLAYER_ROBOT" PARAMETER SHOULD BE GIVEN AS A DICT.
         if robots_list[i]["Controller"] == "Player":
             player_robot = robots_list[i]
-            player_team:int = robots_list[i]["Team"]
-    if is_eliminated(player_robot, battlefield) == True:
+
+    if is_eliminated(player_robot, battlefield) == True: #1st condition: player's robot is eliminated.
         return "PLAYER_DEFEAT"
-    # if (how_many_active_robots == 1) or (how_many_active_robots == 2):
-    #     if (how_many_active_robots == 1):
 
+    if (len(active_teams) == 1) and (player_robot["Team"] in active_teams): #2nd condition: only one team remains and it is the player's team.
+        return "PLAYER_VICTORY"
 
+    if (len(active_teams) == 1) and (player_robot["Team"] not in active_teams): #3rd condition: only one team remains and it is not the player's team.
+        return "PLAYER_DEFEAT"
 
-    # if (how_many_active_robots == 1) or (how_many_active_robots == 2):
-    #     if (player_team != get_active_robots(battlefield)[0]["Team"]) and :
-    #         return "PLAYER_DEFEAT"
-
-    if get_active_robots(battlefield) == []:
+    if active_teams == {}: #4th condition: no team remains.
         return  "DRAW"
 
-    if battlefield["CurrentRound"] > 30:
+    if battlefield["CurrentRound"] > 30: #5th condition: maximum round number is exceeded.
         return "DRAW"
+
+    return None
 
 
 
@@ -210,8 +227,17 @@ battlefield = create_battlefield(20,20)
 print_battlefield(battlefield)
 new_robot = create_robot("Arda", 1, "Player", 5, 10, [])
 battlefield["Robots"].append(new_robot)
+new_robot1 = create_robot("AA", 1, "Player", 4, 12, [])
+battlefield["Robots"].append(new_robot1)
+new_robot2 = create_robot("AB", 2, "AI", 19, 19, [])
+battlefield["Robots"].append(new_robot2)
+new_robot3 = create_robot("AC", 2, "AI", 0, 0, [])
+battlefield["Robots"].append(new_robot3)
 print_battlefield(battlefield)
 move_robot(new_robot,6,10,battlefield)
 print_battlefield(battlefield)
 print(get_active_robots(battlefield))
 print(is_eliminated(new_robot, battlefield))
+print(get_active_teams(battlefield))
+print(check_game_status(battlefield, "Arda"))
+player_turn("a", battlefield)
