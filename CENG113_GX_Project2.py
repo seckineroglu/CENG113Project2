@@ -1,5 +1,6 @@
 # !!! FIX CHECK_GAME_STATUS !!!
 
+import math
 
 def get_occupation(battlefield):
     robotList:list=battlefield["Robots"]
@@ -26,6 +27,41 @@ def get_active_teams(battlefield):
             else:
                 active_teams[robot_team] = 1
     return active_teams
+
+def initialize_weapons():
+    HeavyRotaryCannon:dict = {
+        "Name":"Heavy Rotary Cannon",
+        "Damage": 100,
+        "Range": 12,
+        "Hit Probability": 0.85
+    }
+    PlasmaCannon:dict = {
+        "Name":"Plasma Cannon",
+        "Damage": 250,
+        "Range": 17,
+        "Hit Probability": 0.65
+    }
+    ThermalProjector:dict = {
+        "Name":"Thermal Projector",
+        "Damage": 300,
+        "Range": 6,
+        "Hit Probability": 0.70
+    }
+    LongRangeLaser:dict = {
+        "Name":"Long-Range Laser",
+        "Damage": 200,
+        "Range": 24,
+        "Hit Probability": 0.55
+    }
+
+    all_weapons:dict = {
+        "HeavyRotaryCannon": HeavyRotaryCannon,
+        "PlasmaCannon": PlasmaCannon,
+        "ThermalProjector": ThermalProjector,
+        "LongRangeLaser": LongRangeLaser
+    }
+
+    return all_weapons
 
 def create_battlefield(width, height):
     battlefield = {
@@ -98,10 +134,15 @@ def take_damage(robot, damage):
         
     return None
 
-"""def fire_weapon(attacker, target_x, target_y, weapon_index, battlefield):"""
-
-
-
+def fire_weapon(attacker, target_x, target_y, weapon_index, battlefield):
+    try:
+        attacker_x = attacker["CurrentX"]
+        attacker_y = attacker["CurrentY"]
+        attacker_weapons = attacker["Weapons"]
+        if calculate_distance(attacker_x, attacker_y, target_x, target_y) > attacker_weapons[weapon_index]:
+            return
+    except IndexError: #Weapon selection is invalid
+        return "INVALID"
 
 
 
@@ -146,28 +187,25 @@ def player_turn(robot, battlefield):
     while True:
         which_option = input("\nIt's your turn! Choose one:\nMove\nFire\nSkip\n")
         if which_option.capitalize() == "Move":
-            
-            try:
-                destination_coordinate_x = int(input("Please enter the x coordinate you want to go: "))
-                destination_coordinate_y = int(input("Please enter the y coordinate you want to go: "))
-                valid_or_invalid = move_robot(robot, destination_coordinate_x, destination_coordinate_y, battlefield)
-                if valid_or_invalid == True:
-                    break
-                else:
-                    print("\nInvalid inputs! Please try again.")
-            except ValueError:
-                print(f"Coordinates must be numbers.")
-
-
-
-
-
-                
+            while True:
+                try:
+                    destination_coordinate_x = int(input("Please enter the x coordinate you want to go: "))
+                    destination_coordinate_y = int(input("Please enter the y coordinate you want to go: "))
+                    valid_or_invalid = move_robot(robot, destination_coordinate_x, destination_coordinate_y, battlefield)
+                    if valid_or_invalid == True:
+                        break
+                    else:
+                        print("\nInvalid inputs! Please try again.")
+                except ValueError:
+                    print(f"Coordinates must be numbers.")
+                    
         elif which_option.capitalize() == "Fire":
             break
 
         elif which_option.capitalize() == "Skip":
             break
+        else:
+            print(f"\nPlease choose a valid option!")
 
     return None
 
@@ -221,23 +259,31 @@ def check_game_status(battlefield, player_robot):
 
 
 
-""" def run_simulation(): """
+def run_simulation():
+    wanted_weapons:list = []
+    print("Choose your first weapon!\n")
+    annen=initialize_weapons()
+    print(annen)
 
-battlefield = create_battlefield(20,20)
-print_battlefield(battlefield)
-new_robot = create_robot("Arda", 1, "Player", 5, 10, [])
-battlefield["Robots"].append(new_robot)
-new_robot1 = create_robot("AA", 1, "Player", 4, 12, [])
-battlefield["Robots"].append(new_robot1)
-new_robot2 = create_robot("AB", 2, "AI", 19, 19, [])
-battlefield["Robots"].append(new_robot2)
-new_robot3 = create_robot("AC", 2, "AI", 0, 0, [])
-battlefield["Robots"].append(new_robot3)
-print_battlefield(battlefield)
-move_robot(new_robot,6,10,battlefield)
-print_battlefield(battlefield)
-print(get_active_robots(battlefield))
-print(is_eliminated(new_robot, battlefield))
-print(get_active_teams(battlefield))
-print(check_game_status(battlefield, "Arda"))
-player_turn("a", battlefield)
+
+
+
+# battlefield = create_battlefield(20,20)
+# print_battlefield(battlefield)
+# new_robot = create_robot("Arda", 1, "Player", 5, 10, [])
+# battlefield["Robots"].append(new_robot)
+# new_robot1 = create_robot("AA", 1, "Player", 4, 12, [])
+# battlefield["Robots"].append(new_robot1)
+# new_robot2 = create_robot("AB", 2, "AI", 19, 19, [])
+# battlefield["Robots"].append(new_robot2)
+# new_robot3 = create_robot("AC", 2, "AI", 0, 0, [])
+# battlefield["Robots"].append(new_robot3)
+# print_battlefield(battlefield)
+# move_robot(new_robot,6,10,battlefield)
+# print_battlefield(battlefield)
+# print(get_active_robots(battlefield))
+# print(is_eliminated(new_robot, battlefield))
+# print(get_active_teams(battlefield))
+# print(check_game_status(battlefield, "Arda"))
+# player_turn("a", battlefield)
+run_simulation()
