@@ -1,6 +1,6 @@
 # !!! FIX CHECK_GAME_STATUS !!!
 
-import math
+import random
 
 def get_occupation(battlefield):
     robotList:list=battlefield["Robots"]
@@ -55,10 +55,10 @@ def initialize_weapons():
     }
 
     all_weapons:dict = {
-        "HeavyRotaryCannon": HeavyRotaryCannon,
-        "PlasmaCannon": PlasmaCannon,
-        "ThermalProjector": ThermalProjector,
-        "LongRangeLaser": LongRangeLaser
+        "1": HeavyRotaryCannon,
+        "2": PlasmaCannon,
+        "3": ThermalProjector,
+        "4": LongRangeLaser
     }
 
     return all_weapons
@@ -139,8 +139,7 @@ def fire_weapon(attacker, target_x, target_y, weapon_index, battlefield):
         attacker_x = attacker["CurrentX"]
         attacker_y = attacker["CurrentY"]
         attacker_weapons = attacker["Weapons"]
-        if calculate_distance(attacker_x, attacker_y, target_x, target_y) > attacker_weapons[weapon_index]:
-            return
+        # if calculate_distance(attacker_x, attacker_y, target_x, target_y) > attacker_weapons[weapon_index]
     except IndexError: #Weapon selection is invalid
         return "INVALID"
 
@@ -183,7 +182,7 @@ def print_battlefield(battlefield):
                 print("[ ]", end="")
         print() 
 
-def player_turn(robot, battlefield):
+def player_turn(robot, battlefield): #Not finished yet
     while True:
         which_option = input("\nIt's your turn! Choose one:\nMove\nFire\nSkip\n")
         if which_option.capitalize() == "Move":
@@ -249,21 +248,71 @@ def check_game_status(battlefield, player_robot):
 
     return None
 
+def get_robot_info():
+    name = input("Please enter a name: ")
+    while True:
+        try:
+            team = int(input("Please enter the team number: "))
+            while team <= 0:
+                print("Team number must be a positive number.")
+                team = int(input("Please enter the team number: "))
+            break
+        except ValueError: 
+            print("Please enter a number.")
+    while True:
+        controller = input("Please enter the controller (player/ai): ")
+        if (controller.strip().lower() != "player") or (controller.strip().lower() != "ai"):
+            print("Controller must be a player or an AI.")
+        else:
+            break
+    while True:
+        try:
+            x = int(input("Please enter x coordinate: "))
+            break
+        except ValueError: 
+            print("Please enter a number.")
+    while True:
+        try:
+            y = int(input("Please enter y coordinate: "))
+            break
+        except ValueError: 
+            print("Please enter a number.")
 
-
-
-
-
-
-
-
-
-
-def run_simulation():
     wanted_weapons:list = []
-    print("Choose your first weapon!\n")
-    annen=initialize_weapons()
-    print(annen)
+    all_weapons:dict = initialize_weapons()
+    print("\nChoose your first weapon!\n")
+    print("(1) Heavy Rotary Cannon\t\tDamage: 100\tRange: 12\tHit Probability: 0.85")
+    print("(2) Plasma Cannon\t\tDamage: 250\tRange: 17\tHit Probability: 0.65")  
+    print("(3) Thermal Projector\t\tDamage: 300\tRange: 6\tHit Probability: 0.70")
+    print("(4) Long-Range Laser\t\tDamage: 200\tRange: 24\tHit Probability: 0.55\n")
+    while len(wanted_weapons) < 2:
+        try:
+            WeaponSelect = int(input("Please enter the weapon number to select your weapon: "))
+            if all_weapons[str(WeaponSelect)] in wanted_weapons: 
+                print("Cannot choose the same weapon!")
+            else:
+                wanted_weapons.append(all_weapons[str(WeaponSelect)])
+        except ValueError:
+            print("Please enter the number of the weapon!")
+            
+    return name, team, controller, x, y, wanted_weapons
+
+def robot_handler(battlefield):
+    while True:
+        choice = input("Would you like to create a robot? ")
+        if choice.strip().lower() == "yes":
+            name, team, controller, x, y, weapons = get_robot_info()
+            robot = create_robot(name, team, controller, x, y, weapons)
+            battlefield["Robots"].append(robot)
+        elif choice.strip().lower() == "no":
+            break
+        else:
+            print("Please enter a valid choice.")
+
+
+#def run_simulation():
+
+
 
 
 
@@ -286,4 +335,6 @@ def run_simulation():
 # print(get_active_teams(battlefield))
 # print(check_game_status(battlefield, "Arda"))
 # player_turn("a", battlefield)
-run_simulation()
+
+
+#run_simulation()            
