@@ -260,7 +260,6 @@ def player_turn(robot, battlefield):
 
     return None
 
-
 def ai_turn(robot, battlefield):
     all_active_robots:list = get_active_robots(battlefield)
     active_hostile_robots:list = []
@@ -269,22 +268,36 @@ def ai_turn(robot, battlefield):
         if robot["Team"] != all_active_robots[i]["Team"]:
             active_hostile_robots.append(all_active_robots[i])
     for weapon in robot["Weapons"]:
+        target_enemies:list = []
         for robots in active_hostile_robots:
-            if weapon["Range"] >= calculate_distance(robot["CurrentX"],robot["CurrentY"],robots["CurrentX"],robots["CurrentY"])
-
-    
-
-
-
-
-
-
-
-
-
-
-
-
+            if weapon["Range"] >= calculate_distance(robot["CurrentX"],robot["CurrentY"],robots["CurrentX"],robots["CurrentY"]):
+                useableWeapons_againstWho[weapon["Name"]] = target_enemies.append(robots)
+    if useableWeapons_againstWho != {}:
+        useable_weapons_as_list = list(useableWeapons_againstWho) #To get the keys and their indexes.
+        random_weapon = random.choice(useableWeapons_againstWho)
+        random_enemy = random.choice(useableWeapons_againstWho[random_weapon])
+        weapon_index = useable_weapons_as_list.index(random_weapon)
+        fire_weapon(robot, random_enemy["CurrentX"], random_enemy["CurrentY"], weapon_index, battlefield)
+    else:
+        nearest_enemy = None
+        nearest_distance = None
+        for enemy in active_hostile_robots:
+            enemy_robot = active_hostile_robots[enemy]
+            distance = calculate_distance(robot["CurrentX"],robot["CurrentY"],enemy_robot["CurrentX"],enemy_robot["CurrentY"])
+            if (nearest_enemy is None) or (distance < nearest_distance):
+                nearest_enemy = enemy_robot
+                nearest_distance = distance
+        new_x = robot["CurrentX"]
+        new_y = robot["CurrentY"]
+        if robot["CurrentX"] < nearest_enemy["CurrentX"]: #type: ignore
+            new_x += 1
+        elif robot["CurrentX"] > nearest_enemy["CurrentX"]: #type: ignore
+            new_x -= 1
+        if robot["CurrentY"] < nearest_enemy["CurrentY"]: #type: ignore
+            new_y += 1
+        elif robot["CurrentY"] > nearest_enemy["CurrentY"]: #type: ignore
+            new_y -= 1
+        move_robot(robot,new_x,new_y,battlefield)
 
 def check_game_status(battlefield, player_robot):
     robots_list:list = battlefield["Robots"]
