@@ -75,7 +75,7 @@ def create_battlefield(width, height):
     return battlefield
 
 def create_robot(name, team, controller, x, y, weapons):
-    new_robot = {
+    new_robot:dict = {
         "Name": name,
         "Team": team,
         "Controller": controller,
@@ -163,7 +163,7 @@ def fire_weapon(attacker, target_x, target_y, weapon_index, battlefield):
     except IndexError: #Weapon selection is invalid.
         return "INVALID"
 
-def is_eliminated(robot, battlefield):
+def is_eliminated(robot:dict, battlefield):
     how_many_robots:int = len(battlefield["Robots"])
     robot_name:str = robot["Name"]
     for i in range(how_many_robots):
@@ -174,13 +174,13 @@ def is_eliminated(robot, battlefield):
             return True
         if (robot["CurrentY"] < 0) or (robot["CurrentY"] > battlefield["Height"]):
             return True
-        return False
+    return False
     
-def get_active_robots(battlefield):
+def get_active_robots(battlefield:dict):
     active_robots:list = []
-    for robot in battlefield["Robots"]:
-        if is_eliminated(robot,battlefield) == False:
-            active_robots.append(robot)
+    for robots in battlefield["Robots"]:
+        if is_eliminated(robots, battlefield) == False:
+            active_robots.append(robots)
     return active_robots
 
 def print_battlefield(battlefield):
@@ -197,7 +197,7 @@ def print_battlefield(battlefield):
                 print("[ ]", end="")
         print() 
 
-def player_turn(robot, battlefield): #Not finished yet
+def player_turn(robot, battlefield): 
     while True:
         which_option = input("\nIt's your turn! Choose one:\nMove\nFire\nSkip\n\n")
         print()
@@ -261,7 +261,20 @@ def player_turn(robot, battlefield): #Not finished yet
     return None
 
 
-"""def ai_turn(robot, battlefield):"""
+def ai_turn(robot, battlefield):
+    all_active_robots:list = get_active_robots(battlefield)
+    active_hostile_robots:list = []
+    useableWeapons_againstWho:dict = {}
+    for i in range(len(all_active_robots)):
+        if robot["Team"] != all_active_robots[i]["Team"]:
+            active_hostile_robots.append(all_active_robots[i])
+    for weapon in robot["Weapons"]:
+        for robots in active_hostile_robots:
+            if weapon["Range"] >= calculate_distance(robot["CurrentX"],robot["CurrentY"],robots["CurrentX"],robots["CurrentY"])
+
+    
+
+
 
 
 
@@ -318,6 +331,21 @@ def get_robot_info():
                 controllerformatted = "Player"
             else:
                 controllerformatted = "AI" 
+                x = random.randrange(20)
+                y = random.randrange(20)
+                while (x,y) in get_occupation(battlefield):
+                    x = random.randrange(20)
+                    y = random.randrange(20)
+                all_weapons:dict = initialize_weapons()
+                wanted_weapons:list =[]
+                random_weapon1= random.randrange(1,5)
+                random_weapon2= random.randrange(1,5)
+                while random_weapon1 == random_weapon2: #For weapons not to be the same.
+                    random_weapon1= random.randrange(1,5)
+                    random_weapon2= random.randrange(1,5)
+                wanted_weapons.append(all_weapons[str(random_weapon1)])
+                wanted_weapons.append(all_weapons[str(random_weapon2)])
+                return name,team,controllerformatted,x,y,wanted_weapons
             break
         else:
             print("Controller must be a player or an AI.")
@@ -358,8 +386,14 @@ def get_robot_info():
     return name, team, controllerformatted, x, y, wanted_weapons
 
 def robot_handler(battlefield:dict):
+    print("Please create at least 2 robots.\n")
+    while len(get_active_teams(battlefield)) < 2:
+        name, team, controller, x, y, weapons = get_robot_info()
+        robot = create_robot(name, team, controller, x, y, weapons)
+        battlefield["Robots"].append(robot)
+
     while True:
-        choice = input("Would you like to create a robot? ")
+        choice = input("\nWould you like to create a new robot? ")
         if choice.strip().lower() == "yes":
             name, team, controller, x, y, weapons = get_robot_info()
             robot = create_robot(name, team, controller, x, y, weapons)
@@ -381,7 +415,11 @@ battlefield = create_battlefield(20,20)
 # print_battlefield(battlefield)
 new_robot = create_robot("Arda", 1, "Player", 5, 10, [{"Name":"Heavy Rotary Cannon","Damage": 100,"Range": 12,"HitProbability": 0.85},{"Name":"Plasma Cannon","Damage": 250,"Range": 17,"HitProbability": 0.65}])
 battlefield["Robots"].append(new_robot)
-player_turn(new_robot,battlefield)
+new_robot1 = create_robot("Yapay_zeka", 2, "AI", 9, 10, [{"Name":"Heavy Rotary Cannon","Damage": 100,"Range": 12,"HitProbability": 0.85},{"Name":"Plasma Cannon","Damage": 250,"Range": 17,"HitProbability": 0.65}])
+battlefield["Robots"].append(new_robot1)
+get_active_robots(battlefield)
+ai_turn(new_robot1, battlefield)
+# player_turn(new_robot,battlefield)
 # new_robot1 = create_robot("AA", 1, "Player", 4, 12, [])
 # battlefield["Robots"].append(new_robot1)
 # new_robot2 = create_robot("AB", 2, "AI", 19, 19, [])
@@ -396,7 +434,8 @@ player_turn(new_robot,battlefield)
 # print(get_active_teams(battlefield))
 # print(check_game_status(battlefield, "Arda"))
 # player_turn("a", battlefield)
-
+robot_handler(battlefield)
+print(battlefield["Robots"])
 
 #run_simulation()            
 
