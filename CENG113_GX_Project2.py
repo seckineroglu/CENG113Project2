@@ -1,5 +1,3 @@
-# !!! FIX CHECK_GAME_STATUS !!!
-
 import random
 
 def get_occupation(battlefield): #Helper
@@ -451,3 +449,5 @@ def run_simulation():
 
 if __name__ == "__main__":
     run_simulation()
+
+#many men wish death upon me
