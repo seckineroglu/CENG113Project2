@@ -252,7 +252,7 @@ def get_robot_info():
     name = input("Please enter a name: ")
     while True:
         try:
-            team = int(input("Please enter the team number: "))
+            team = int(input("Please enter the team number: ")) #Team number must be a positive integer, so checked it with try/except suite.
             while team <= 0:
                 print("Team number must be a positive number.")
                 team = int(input("Please enter the team number: "))
@@ -261,13 +261,14 @@ def get_robot_info():
             print("Please enter a number.")
     while True:
         controller = input("Please enter the controller (player/ai): ")
-        if (controller.strip().lower() != "player") or (controller.strip().lower() != "ai"):
-            print("Controller must be a player or an AI.")
-        else:
+        if (controller.strip().lower() == "player") or (controller.strip().lower() == "ai"):
+            controllerformatted = "Player" if (controller.strip().lower() == "player") else "AI" #In order to match the controller format.
             break
+        else:
+            print("Controller must be a player or an AI.")
     while True:
         try:
-            x = int(input("Please enter x coordinate: "))
+            x = int(input("Please enter x coordinate: ")) #Coordinates must be integers, did not validate whether they are within battlefield boundaries.
             break
         except ValueError: 
             print("Please enter a number.")
@@ -284,18 +285,22 @@ def get_robot_info():
     print("(1) Heavy Rotary Cannon\t\tDamage: 100\tRange: 12\tHit Probability: 0.85")
     print("(2) Plasma Cannon\t\tDamage: 250\tRange: 17\tHit Probability: 0.65")  
     print("(3) Thermal Projector\t\tDamage: 300\tRange: 6\tHit Probability: 0.70")
-    print("(4) Long-Range Laser\t\tDamage: 200\tRange: 24\tHit Probability: 0.55\n")
-    while len(wanted_weapons) < 2:
+    print("(4) Long-Range Laser\t\tDamage: 200\tRange: 24\tHit Probability: 0.55")
+
+    while len(wanted_weapons) < 2: #Maximum 2 weapons (as dicts).
         try:
-            WeaponSelect = int(input("Please enter the weapon number to select your weapon: "))
-            if all_weapons[str(WeaponSelect)] in wanted_weapons: 
-                print("Cannot choose the same weapon!")
+            WeaponSelect = int(input("\nPlease enter the weapon number to select your weapon: "))
+            if WeaponSelect <= 0:
+                print("Please enter the number of the weapon!")
             else:
-                wanted_weapons.append(all_weapons[str(WeaponSelect)])
+                if all_weapons[str(WeaponSelect)] in wanted_weapons: #Used str since dict keys must be immutable.
+                    print("You cannot choose the same weapon!")
+                else:
+                    wanted_weapons.append(all_weapons[str(WeaponSelect)])
         except ValueError:
             print("Please enter the number of the weapon!")
-            
-    return name, team, controller, x, y, wanted_weapons
+        
+    return name, team, controllerformatted, x, y, wanted_weapons
 
 def robot_handler(battlefield):
     while True:
@@ -338,3 +343,8 @@ def robot_handler(battlefield):
 
 
 #run_simulation()            
+
+# def a(): #for testing
+
+
+# a()
