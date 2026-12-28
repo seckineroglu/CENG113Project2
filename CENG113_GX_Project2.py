@@ -2,7 +2,7 @@
 
 import random
 
-def get_occupation(battlefield):
+def get_occupation(battlefield): #Helper
     robotList:list=battlefield["Robots"]
     occupiedTiles_occupier:dict = {}
     #battlefield(robotsList(Robot("CurrentX")))
@@ -12,11 +12,11 @@ def get_occupation(battlefield):
             controller:str = "P"
         else:
             controller:str = "A"
-        if is_eliminated(robot, battlefield):
+        if is_eliminated(robot, battlefield) == False:
             occupiedTiles_occupier[(robot["CurrentX"],robot["CurrentY"])]=controller
     return occupiedTiles_occupier
 
-def get_active_teams(battlefield):
+def get_active_teams(battlefield): #Helper
     active_teams:dict = {}
     how_many_robots:int = len(battlefield["Robots"])
     for i in range(how_many_robots):
@@ -29,7 +29,7 @@ def get_active_teams(battlefield):
                 active_teams[robot_team] = 1
     return active_teams
 
-def initialize_weapons():
+def initialize_weapons(): #Helper
     HeavyRotaryCannon:dict = {
         "Name":"Heavy Rotary Cannon",
         "Damage": 100,
@@ -170,9 +170,9 @@ def is_eliminated(robot:dict, battlefield):
         if robot_name == battlefield["Robots"][i]["Name"]:
             if robot["CurrentHealth"] <= 0:
                 return True
-        if (robot["CurrentX"] < 0) or (robot["CurrentX"] > battlefield["Width"]): 
+        if (robot["CurrentX"] < 0) or (robot["CurrentX"] > battlefield["Width"]-1): 
             return True
-        if (robot["CurrentY"] < 0) or (robot["CurrentY"] > battlefield["Height"]):
+        if (robot["CurrentY"] < 0) or (robot["CurrentY"] > battlefield["Height"]-1):
             return True
     return False
     
@@ -251,21 +251,19 @@ def player_turn(robot, battlefield):
                     print("Invalid action! Please try again.\n")
                 else:
                     break
-             
-
         elif which_option.capitalize() == "Skip":
             break
         else:
             print(f"\nPlease choose a valid option!")
-
-    return None
+        break
+    return
 
 def ai_turn(robot, battlefield):
     all_active_robots:list = get_active_robots(battlefield)
     active_hostile_robots:list = []
     useableWeapons_againstWho:dict = {}
     for i in range(len(all_active_robots)):
-        if robot["Team"] != all_active_robots[i]["Team"]:
+        if (str(robot["Team"]) != str(all_active_robots[i]["Team"])):
             active_hostile_robots.append(all_active_robots[i])
     for weapon in robot["Weapons"]:
         target_enemies:list = []
@@ -300,14 +298,7 @@ def ai_turn(robot, battlefield):
         move_robot(robot,new_x,new_y,battlefield)
 
 def check_game_status(battlefield, player_robot):
-    robots_list:list = battlefield["Robots"]
-    how_many_robots:int = len(robots_list)
     active_teams:dict = get_active_teams(battlefield)
-
-    
-    for i in range(how_many_robots):                   #THIS MUST BE CHANGED, "PLAYER_ROBOT" PARAMETER SHOULD BE GIVEN AS A DICT.
-        if robots_list[i]["Controller"] == "Player":
-            player_robot = robots_list[i]
 
     if is_eliminated(player_robot, battlefield) == True: #1st condition: player's robot is eliminated.
         return "PLAYER_DEFEAT"
@@ -326,7 +317,7 @@ def check_game_status(battlefield, player_robot):
 
     return None
 
-def get_robot_info():
+def get_robot_info(battlefield): #Helper
     name = input("Please enter a name: ")
     while True:
         try:
@@ -346,7 +337,7 @@ def get_robot_info():
                 controllerformatted = "AI" 
                 x = random.randrange(20)
                 y = random.randrange(20)
-                while (x,y) in get_occupation(battlefield):
+                while (x,y) in get_occupation(battlefield): 
                     x = random.randrange(20)
                     y = random.randrange(20)
                 all_weapons:dict = initialize_weapons()
@@ -398,60 +389,65 @@ def get_robot_info():
 
     return name, team, controllerformatted, x, y, wanted_weapons
 
-def robot_handler(battlefield:dict):
+def robot_handler(battlefield:dict): #Helper
     print("Please create at least 2 robots.\n")
     while len(get_active_teams(battlefield)) < 2:
-        name, team, controller, x, y, weapons = get_robot_info()
+        name, team, controller, x, y, weapons = get_robot_info(battlefield)
         robot = create_robot(name, team, controller, x, y, weapons)
         battlefield["Robots"].append(robot)
 
     while True:
         choice = input("\nWould you like to create a new robot? ")
         if choice.strip().lower() == "yes":
-            name, team, controller, x, y, weapons = get_robot_info()
+            name, team, controller, x, y, weapons = get_robot_info(battlefield)
             robot = create_robot(name, team, controller, x, y, weapons)
             battlefield["Robots"].append(robot)
         elif choice.strip().lower() == "no":
             break
         else:
             print("Please enter a valid choice.")
+    return robot
 
+def run_simulation():
+    initialize_weapons() #check this one after finishing!
+    print("First, create a battlefield.\n")
+    while True:
+        try:
+            width = int(input("Please enter a number for the battlefield's width: "))
+            break
+        except ValueError:
+            print("Boundraies must be an integer!\n")
+    while True:
+        try:
+            height = int(input("Please enter a number for the battlefield's height: "))
+            break
+        except ValueError:
+            print("Boundraies must be an integer!\n")
+    battlefield = create_battlefield(width, height)
+    robot = robot_handler(battlefield)
+    if robot["Controller"] == "Player":
+        player_robot = robot
 
-#def run_simulation():
+    robots_list:list = battlefield["Robots"]
+    how_many_robots:int = len(robots_list)
+    for i in range(how_many_robots):                  
+        if robots_list[i]["Controller"] == "Player":
+            player_robot = robots_list[i]
 
+    print_battlefield(battlefield)
 
+    while check_game_status(battlefield, player_robot) == None:
+        active_robots:list = get_active_robots(battlefield)
+        player_turn(player_robot, battlefield)
+        for robot in range(len(active_robots)):
+            if active_robots[robot]["Controller"] == "AI":
+                ai_turn(robot, battlefield)
+        print_battlefield(battlefield)
+        battlefield["CurrentRound"] += 1
+        check_game_status(battlefield, player_robot)
 
+    if(check_game_status(battlefield, player_robot) == "DRAW") or (check_game_status(battlefield, player_robot) == "PLAYER_DEFEAT") or (check_game_status(battlefield, player_robot) == "PLAYER_VICTORY"):
+        print(check_game_status(battlefield, player_robot))
 
-
-
-battlefield = create_battlefield(20,20)
-# print_battlefield(battlefield)
-new_robot = create_robot("Arda", 1, "Player", 5, 10, [{"Name":"Heavy Rotary Cannon","Damage": 100,"Range": 12,"HitProbability": 0.85},{"Name":"Plasma Cannon","Damage": 250,"Range": 17,"HitProbability": 0.65}])
-battlefield["Robots"].append(new_robot)
-new_robot1 = create_robot("Yapay_zeka", 2, "AI", 9, 10, [{"Name":"Heavy Rotary Cannon","Damage": 100,"Range": 12,"HitProbability": 0.85},{"Name":"Plasma Cannon","Damage": 250,"Range": 17,"HitProbability": 0.65}])
-battlefield["Robots"].append(new_robot1)
-get_active_robots(battlefield)
-ai_turn(new_robot1, battlefield)
-# player_turn(new_robot,battlefield)
-# new_robot1 = create_robot("AA", 1, "Player", 4, 12, [])
-# battlefield["Robots"].append(new_robot1)
-# new_robot2 = create_robot("AB", 2, "AI", 19, 19, [])
-# battlefield["Robots"].append(new_robot2)
-# new_robot3 = create_robot("AC", 2, "AI", 0, 0, [])
-# battlefield["Robots"].append(new_robot3)
-# print_battlefield(battlefield)
-# move_robot(new_robot,6,10,battlefield)
-# print_battlefield(battlefield)
-# print(get_active_robots(battlefield))
-# print(is_eliminated(new_robot, battlefield))
-# print(get_active_teams(battlefield))
-# print(check_game_status(battlefield, "Arda"))
-# player_turn("a", battlefield)
-robot_handler(battlefield)
-print(battlefield["Robots"])
-
-#run_simulation()            
-
-# def a(): #for testing
-
-# a()
+if __name__ == "__main__":
+    run_simulation()
