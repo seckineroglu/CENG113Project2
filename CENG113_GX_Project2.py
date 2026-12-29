@@ -141,37 +141,34 @@ def fire_weapon(attacker, target_x, target_y, weapon_index, battlefield):
             attacker_x:int = attacker["CurrentX"]
             attacker_y:int = attacker["CurrentY"]
             attacker_weapons:dict = attacker["Weapons"]
-            occupied:dict = get_occupation(battlefield)
+            active_robots:list = get_active_robots(battlefield)
             hit_change:float = random.random()
             damage = attacker_weapons[weapon_index]["Damage"]
 
             if calculate_distance(attacker_x, attacker_y, target_x, target_y) > attacker_weapons[weapon_index]["Range"]: #Target range is invalid.
                 return "INVALID"
             
-            if hit_change < attacker_weapons[weapon_index]["Hit Probability"]: #Hit Probability is not satisfied.
-                return "MISS"
-            else:
-                target_robot = occupied.get((target_x,target_y), "Empty")
-                if target_robot == "Empty": #Attack landed on a non-occupied tile.
+            if hit_change < attacker_weapons[weapon_index]["HitProbability"]: #Attack landed on an occupied tile.
+                for robot in range(len(active_robots)):
+                    if (target_x,target_y) == (active_robots[robot]["CurrentX"],active_robots[robot]["CurrentY"]):
+                        take_damage(active_robots[robot],damage)
+                        return "HIT"
+                else:
                     return "EMPTY"
-                else: #Attack landed on an occupied tile.
-                    take_damage(target_robot, damage)
-                    return "HIT"
+            else: #Hit Probability is not satisfied and shot is missed.
+                return "MISS"
 
     except IndexError: #Weapon selection is invalid.
         return "INVALID"
 
 def is_eliminated(robot:dict, battlefield):
-    how_many_robots:int = len(battlefield["Robots"])
-    robot_name:str = robot["Name"]
-    for i in range(how_many_robots):
-        if robot_name == battlefield["Robots"][i]["Name"]:
-            if robot["CurrentHealth"] <= 0:
-                return True
-        if (robot["CurrentX"] < 0) or (robot["CurrentX"] > battlefield["Width"]-1): 
-            return True
-        if (robot["CurrentY"] < 0) or (robot["CurrentY"] > battlefield["Height"]-1):
-            return True
+
+    if robot["CurrentHealth"] <= 0:
+        return True
+    if (robot["CurrentX"] < 0) or (robot["CurrentX"] > battlefield["Width"]-1): 
+        return True
+    if (robot["CurrentY"] < 0) or (robot["CurrentY"] > battlefield["Height"]-1):
+        return True
     return False
     
 def get_active_robots(battlefield:dict):
@@ -187,8 +184,8 @@ def print_battlefield(battlefield):
     occupiedTiles_occupier = get_occupation(battlefield)
     occupied_locations = list(occupiedTiles_occupier)
     print()
-    for x in range(width):
-        for y in range(height):
+    for y in range(width):
+        for x in range(height):
             if (x,y) in occupied_locations:
                 print(f"[{occupiedTiles_occupier[(x,y)]}]", end="")
             else:
@@ -204,9 +201,11 @@ def player_turn(robot, battlefield):
                 try:
                     destination_coordinate_x = int(input("Please enter the x coordinate you want to go: "))
                     destination_coordinate_y = int(input("Please enter the y coordinate you want to go: "))
-                    valid_or_invalid = move_robot(robot, destination_coordinate_x, destination_coordinate_y, battlefield)
+                    formatted_destination_coordinate_x = destination_coordinate_x - 1
+                    formatted_destination_coordinate_y = destination_coordinate_y - 1 
+                    valid_or_invalid = move_robot(robot, formatted_destination_coordinate_x, formatted_destination_coordinate_y, battlefield)
                     if valid_or_invalid == True:
-                        break
+                        return
                     else:
                         print("\nInvalid inputs! Please try again.")
                 except ValueError:
@@ -248,36 +247,34 @@ def player_turn(robot, battlefield):
                 if is_valid == "INVALID":
                     print("Invalid action! Please try again.\n")
                 else:
-                    break
+                    return
         elif which_option.capitalize() == "Skip":
-            break
+            return
         else:
             print(f"\nPlease choose a valid option!")
-        break
-    return
 
 def ai_turn(robot, battlefield):
     all_active_robots:list = get_active_robots(battlefield)
     active_hostile_robots:list = []
     useableWeapons_againstWho:dict = {}
     for i in range(len(all_active_robots)):
-        if (str(robot["Team"]) != str(all_active_robots[i]["Team"])):
+        if (robot["Team"]) != (all_active_robots[i]["Team"]):
             active_hostile_robots.append(all_active_robots[i])
-    for weapon in robot["Weapons"]:
+    for weapon in range(len(robot["Weapons"])):
+        which_weapon = robot["Weapons"][weapon]
         target_enemies:list = []
         for robots in active_hostile_robots:
-            if weapon["Range"] >= calculate_distance(robot["CurrentX"],robot["CurrentY"],robots["CurrentX"],robots["CurrentY"]):
-                useableWeapons_againstWho[weapon["Name"]] = target_enemies.append(robots)
+            if which_weapon["Range"] >= calculate_distance(robot["CurrentX"],robot["CurrentY"],robots["CurrentX"],robots["CurrentY"]):
+                target_enemies.append(robots)
+                useableWeapons_againstWho[weapon] = target_enemies
     if useableWeapons_againstWho != {}:
-        useable_weapons_as_list = list(useableWeapons_againstWho) #To get the keys and their indexes.
-        random_weapon = random.choice(useableWeapons_againstWho)
+        random_weapon = random.choice(list(useableWeapons_againstWho))
         random_enemy = random.choice(useableWeapons_againstWho[random_weapon])
-        weapon_index = useable_weapons_as_list.index(random_weapon)
-        fire_weapon(robot, random_enemy["CurrentX"], random_enemy["CurrentY"], weapon_index, battlefield)
+        fire_weapon(robot, random_enemy["CurrentX"], random_enemy["CurrentY"], random_weapon, battlefield)
     else:
         nearest_enemy = None
         nearest_distance = None
-        for enemy in active_hostile_robots:
+        for enemy in range(len(active_hostile_robots)):
             enemy_robot = active_hostile_robots[enemy]
             distance = calculate_distance(robot["CurrentX"],robot["CurrentY"],enemy_robot["CurrentX"],enemy_robot["CurrentY"])
             if (nearest_enemy is None) or (distance < nearest_distance):
@@ -316,7 +313,25 @@ def check_game_status(battlefield, player_robot):
     return None
 
 def get_robot_info(battlefield): #Helper
-    name = input("Please enter a name: ")
+
+    active_robots:list = get_active_robots(battlefield)
+    while active_robots == []: #First robot creation
+        name = input("\nPlease enter a name for the new robot: ")
+        if name == "":
+            print("Robot's name cannot be empty!")
+        else:
+            break
+    while active_robots != []: #Other robot creations
+        name = input("\nPlease enter a name for the new robot: ")
+        if name == "":
+            print("Robot's name cannot be empty!")
+        else:
+            is_unique = True
+            for i in range (len(active_robots)):
+                if name == active_robots[i]["Name"]:
+                    is_unique = False
+            if is_unique == True:
+                break
     while True:
         try:
             team = int(input("Please enter the team number: ")) #Team number must be a positive integer, so checked it with try/except suite.
@@ -333,11 +348,33 @@ def get_robot_info(battlefield): #Helper
                 controllerformatted = "Player"
             else:
                 controllerformatted = "AI" 
-                x = random.randrange(20)
-                y = random.randrange(20)
-                while (x,y) in get_occupation(battlefield): 
-                    x = random.randrange(20)
-                    y = random.randrange(20)
+                while True:
+                    while True:
+                        try:
+                            x = int(input("Please enter x coordinate: ")) #Coordinates must be integers, did not validate whether they are within battlefield boundaries.
+                            formatted_x = x-1
+                        except ValueError: 
+                            print("Please enter a number.")
+                        if (formatted_x < 0) or (formatted_x>battlefield["Width"]):
+                            print("\nPlease select a coordinate inside the battlefield boundaries.")
+                        else:
+                            break
+
+                    while True:
+                        try:
+                            y = int(input("Please enter y coordinate: "))
+                            formatted_y = y-1
+                        except ValueError: 
+                            print("Please enter a number.")
+                        if (formatted_y < 0) or (formatted_y>battlefield["Height"]):
+                            print("\nPlease select a coordinate inside the battlefield boundaries.")
+                        else:
+                            break
+                    occupied_tiles = get_occupation(battlefield)
+                    if (x,y) in occupied_tiles:
+                        print("You cannot create a robot on a tile that is already occupied! Please try again\n")
+                    else:
+                        break
                 all_weapons:dict = initialize_weapons()
                 wanted_weapons:list =[]
                 random_weapon1= random.randrange(1,5)
@@ -347,22 +384,38 @@ def get_robot_info(battlefield): #Helper
                     random_weapon2= random.randrange(1,5)
                 wanted_weapons.append(all_weapons[str(random_weapon1)])
                 wanted_weapons.append(all_weapons[str(random_weapon2)])
-                return name,team,controllerformatted,x,y,wanted_weapons
+                return name,team,controllerformatted,formatted_x,formatted_y,wanted_weapons
             break
         else:
             print("Controller must be a player or an AI.")
     while True:
-        try:
-            x = int(input("Please enter x coordinate: ")) #Coordinates must be integers, did not validate whether they are within battlefield boundaries.
+        while True:
+            try:
+                x = int(input("Please enter x coordinate (1-20): ")) #Coordinates must be integers, did not validate whether they are within battlefield boundaries.
+                formatted_x = x-1
+            except ValueError: 
+                print("Please enter a number.")
+            if (formatted_x < 0) or (formatted_x>battlefield["Width"]):
+                print("\nPlease select a coordinate inside the battlefield boundaries.")
+            else:
+                break
+
+        while True:
+            try:
+                y = int(input("Please enter y coordinate (1-20): "))
+                formatted_y = y-1
+            except ValueError: 
+                print("Please enter a number.")
+            if (formatted_y < 0) or (formatted_y>battlefield["Height"]):
+                print("\nPlease select a coordinate inside the battlefield boundaries.")
+            else:
+                break
+        occupied_tiles = get_occupation(battlefield)
+        if (x,y) in occupied_tiles:
+            print("You cannot create a robot on a tile that is already occupied! Please try again\n")
+        else:
             break
-        except ValueError: 
-            print("Please enter a number.")
-    while True:
-        try:
-            y = int(input("Please enter y coordinate: "))
-            break
-        except ValueError: 
-            print("Please enter a number.")
+    
 
     wanted_weapons:list = []
     all_weapons:dict = initialize_weapons()
@@ -381,14 +434,15 @@ def get_robot_info(battlefield): #Helper
                 if all_weapons[str(WeaponSelect)] in wanted_weapons: #Used str since dict keys must be immutable.
                     print("You cannot choose the same weapon!")
                 else:
+                    print(f"Weapon ({WeaponSelect}) is selected.")
                     wanted_weapons.append(all_weapons[str(WeaponSelect)])
         except ValueError:
             print("Please enter the number of the weapon!")
 
-    return name, team, controllerformatted, x, y, wanted_weapons
+    return name, team, controllerformatted, formatted_x, formatted_y, wanted_weapons
 
 def robot_handler(battlefield:dict): #Helper
-    print("Please create at least 2 robots.\n")
+    print("Please create at least 2 robots.")
     while len(get_active_teams(battlefield)) < 2:
         name, team, controller, x, y, weapons = get_robot_info(battlefield)
         robot = create_robot(name, team, controller, x, y, weapons)
@@ -408,19 +462,9 @@ def robot_handler(battlefield:dict): #Helper
 
 def run_simulation():
     initialize_weapons() #check this one after finishing!
-    print("First, create a battlefield.\n")
-    while True:
-        try:
-            width = int(input("Please enter a number for the battlefield's width: "))
-            break
-        except ValueError:
-            print("Boundraies must be an integer!\n")
-    while True:
-        try:
-            height = int(input("Please enter a number for the battlefield's height: "))
-            break
-        except ValueError:
-            print("Boundraies must be an integer!\n")
+    print("Creating a battlefield of 20x20 tiles...\n")
+    width = 20
+    height = 20
     battlefield = create_battlefield(width, height)
     robot = robot_handler(battlefield)
     if robot["Controller"] == "Player":
@@ -433,18 +477,28 @@ def run_simulation():
             player_robot = robots_list[i]
 
     print_battlefield(battlefield)
-
-    while check_game_status(battlefield, player_robot) == None:
+    game_status = check_game_status(battlefield,player_robot)
+    while game_status == None:
         active_robots:list = get_active_robots(battlefield)
-        player_turn(player_robot, battlefield)
         for robot in range(len(active_robots)):
+            if active_robots[robot]["Controller"] == "Player":
+                player_turn(player_robot, battlefield)
+                game_status = check_game_status(battlefield,player_robot)
             if active_robots[robot]["Controller"] == "AI":
-                ai_turn(robot, battlefield)
+                if is_eliminated(active_robots[robot],battlefield) == True:
+                    continue
+                else:
+                    print("Enemy's turn! What's going to happen??")
+                    ai_turn(active_robots[robot], battlefield)
+                    game_status = check_game_status(battlefield,player_robot)
+            if game_status != None:
+                break
         print_battlefield(battlefield)
         battlefield["CurrentRound"] += 1
-        check_game_status(battlefield, player_robot)
+        game_status = check_game_status(battlefield,player_robot)
 
-    if(check_game_status(battlefield, player_robot) == "DRAW") or (check_game_status(battlefield, player_robot) == "PLAYER_DEFEAT") or (check_game_status(battlefield, player_robot) == "PLAYER_VICTORY"):
+
+    if(game_status == "DRAW") or (game_status == "PLAYER_DEFEAT") or (game_status == "PLAYER_VICTORY"):
         print(check_game_status(battlefield, player_robot))
 
 if __name__ == "__main__":
