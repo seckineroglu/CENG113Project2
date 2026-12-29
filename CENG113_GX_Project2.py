@@ -391,7 +391,7 @@ def get_robot_info(battlefield): #Helper
                     random_weapon2= random.randrange(1,5)
                 wanted_weapons.append(all_weapons[str(random_weapon1)])
                 wanted_weapons.append(all_weapons[str(random_weapon2)])
-                return name,team,controllerformatted,x,y,wanted_weapons
+                return name,team,controllerformatted,x,y,wanted_weapons #type:ignore
             break
         else:
             print("Controller must be a player or an AI.")
@@ -444,7 +444,7 @@ def get_robot_info(battlefield): #Helper
         except ValueError:
             print("Please enter the number of the weapon!")
 
-    return name, team, controllerformatted, x, y, wanted_weapons
+    return name, team, controllerformatted, x, y, wanted_weapons #type:ignore
 
 def robot_handler(battlefield:dict): #Helper
     occupied:dict = get_occupation(battlefield)
@@ -480,31 +480,31 @@ def run_simulation():
             player_robot = robots_list[i]
 
     print_battlefield(battlefield)
-    game_status = check_game_status(battlefield,player_robot)
+    game_status = check_game_status(battlefield,player_robot)#type:ignore
     while game_status == None:
         active_robots:list = get_active_robots(battlefield)
         for robot in range(len(active_robots)):
             if active_robots[robot]["Controller"] == "Player":
-                player_turn(player_robot, battlefield)
-                game_status = check_game_status(battlefield,player_robot)
+                player_turn(player_robot, battlefield)#type:ignore
+                game_status = check_game_status(battlefield,player_robot)#type:ignore
             if active_robots[robot]["Controller"] == "AI":
                 if is_eliminated(active_robots[robot],battlefield) == True:
                     continue
                 else:
                     print("Enemy's turn! What's going to happen??")
                     ai_turn(active_robots[robot], battlefield)
-                    game_status = check_game_status(battlefield,player_robot)
+                    game_status = check_game_status(battlefield,player_robot)#type:ignore
             if game_status != None:
                 break
         print_battlefield(battlefield)
         battlefield["CurrentRound"] += 1
-        game_status = check_game_status(battlefield,player_robot)
+        game_status = check_game_status(battlefield,player_robot) #type:ignore
 
 
     if(game_status == "DRAW") or (game_status == "PLAYER_DEFEAT") or (game_status == "PLAYER_VICTORY"):
-        print(check_game_status(battlefield, player_robot))
+        print(check_game_status(battlefield, player_robot)) #type:ignore
 
 if __name__ == "__main__":
     run_simulation()
 
-#many men wish death upon me
+#many men wished death upon me
